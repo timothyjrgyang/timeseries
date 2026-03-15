@@ -1,0 +1,13 @@
+store_id,gran,target,winning_model,mae,rmse,mape,smape
+3,daily,revenue,prophet,237.5107,283.8875,14.7028,15.1758
+3,daily,units_sold,prophet,73.6257,86.3029,15.61,15.7605
+3,hourly,revenue,sarima,26.0692,43.1016,34.7417,73.9385
+3,hourly,units_sold,sarima,7.4035,12.5413,31.6669,91.0521
+5,daily,revenue,sarima,220.3401,265.4408,14.0727,14.4589
+5,daily,units_sold,sarima,65.1106,78.8527,13.3943,13.7279
+5,hourly,revenue,sarima,24.9893,45.5263,35.2752,67.3274
+5,hourly,units_sold,sarima,7.5341,13.9126,31.8528,40.5947
+8,daily,revenue,sarima,310.5767,371.7719,19.5139,18.9681
+8,daily,units_sold,sarima,70.6583,87.2761,14.8059,14.3247
+8,hourly,revenue,sarima,34.0359,56.2199,51.4287,67.6765
+8,hourly,units_sold,sarima,9.6641,15.8674,45.093,66.9358
