@@ -77,35 +77,37 @@ with st.sidebar:
     st.title("Controls")
     st.divider()
 
-    # Store selector
+    # -- Store --
+    st.markdown('<p class="sidebar-section-label">Store</p>', unsafe_allow_html=True)
     store_ids = get_store_ids()
     selected_store = st.selectbox(
-        label   = "Store",
-        options = store_ids,
-        index   = store_ids.index(st.session_state["store_id"])
-                  if st.session_state["store_id"] in store_ids else 0,
-        key     = "_store_selector",
-        help    = "Select a store. All pages update on change.",
+        label            = "Store",
+        options          = store_ids,
+        index            = store_ids.index(st.session_state["store_id"])
+                           if st.session_state["store_id"] in store_ids else 0,
+        key              = "_store_selector",
+        label_visibility = "collapsed",
+        help             = "Select a store. All pages update on change.",
     )
     st.session_state["store_id"] = selected_store
 
     st.divider()
 
-    # Revenue vs Units Sold toggle
-    target_option = st.radio(
-        label   = "Forecast Target",
-        options = list(TARGET_LABELS.values()),
-        index   = 0 if st.session_state["target"] == "revenue" else 1,
-        key     = "_target_radio",
-        help    = "Switch between Revenue and Units Sold.",
+    # -- Target --
+    st.markdown('<p class="sidebar-section-label">Forecast Target</p>', unsafe_allow_html=True)
+    units_on = st.toggle(
+        label = "Units Sold",
+        value = st.session_state["target"] == "units_sold",
+        key   = "_target_toggle",
+        help  = "Off = Revenue. On = Units Sold.",
     )
-    st.session_state["target"] = (
-        "revenue" if target_option == TARGET_LABELS["revenue"] else "units_sold"
-    )
+    st.session_state["target"] = "units_sold" if units_on else "revenue"
+    st.caption("Units Sold" if units_on else "Revenue")
 
     st.divider()
 
-    # Theme toggle
+    # -- Appearance --
+    st.markdown('<p class="sidebar-section-label">Appearance</p>', unsafe_allow_html=True)
     dark_mode = st.toggle(
         label = "Dark mode",
         value = st.session_state["theme"] == "dark",
@@ -115,7 +117,8 @@ with st.sidebar:
 
     st.divider()
 
-    # Refresh controls
+    # -- Data --
+    st.markdown('<p class="sidebar-section-label">Data</p>', unsafe_allow_html=True)
     last_dt = time.strftime(
         "%H:%M:%S", time.localtime(st.session_state["last_refresh"])
     )
