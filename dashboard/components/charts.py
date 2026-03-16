@@ -65,7 +65,11 @@ def forecast_chart(
         mode          = "lines",
         name          = "Historical",
         line          = dict(color=c["historical"], width=1.5),
-        hovertemplate = f"%{{x|%b %d %H:%M}}<br>{label}: {unit} %{{y:,.2f}}<extra></extra>",
+        hovertemplate = (
+            f"<b>%{{x|%b %d %H:%M}}</b><br>"
+            f"Actual {label}: {unit} %{{y:,.2f}}"
+            "<extra></extra>"
+        ),
     ))
 
     fig.add_trace(go.Scatter(
@@ -81,11 +85,18 @@ def forecast_chart(
     fig.add_trace(go.Scatter(
         x             = fc["datetime"],
         y             = fc["forecast"],
-        mode          = "lines+markers",
+        mode          = "lines",
         name          = "Forecast",
-        line          = dict(color=c["forecast"], width=2, dash="dash"),
-        marker        = dict(size=4),
-        hovertemplate = f"%{{x|%b %d %H:%M}}<br>Forecast: {unit} %{{y:,.2f}}<extra></extra>",
+        line          = dict(color=c["forecast"], width=2),
+        hovertemplate = (
+            f"<b>%{{x|%b %d %H:%M}}</b><br>"
+            f"Forecast: {unit} %{{y:,.2f}}<br>"
+            f"Lower 80%: {unit} " + "%{customdata[0]:,.2f}<br>"
+            f"Upper 80%: {unit} " + "%{customdata[1]:,.2f}<br>"
+            f"CI Width: {unit} " + "%{customdata[2]:,.2f}"
+            "<extra></extra>"
+        ),
+        customdata = fc[["lower_80", "upper_80", "interval_w"]].values,
     ))
 
     fig.add_vline(
@@ -289,7 +300,11 @@ def test_actual_vs_predicted(
         mode          = "lines",
         name          = "Seasonal Naive",
         line          = dict(color=c["naive"], width=1.2, dash="dot"),
-        hovertemplate = f"%{{x|%b %d}}<br>Naive: {unit} %{{y:,.2f}}<extra></extra>",
+        hovertemplate = (
+            f"<b>%{{x|%b %d}}</b><br>"
+            f"Naive baseline: {unit} %{{y:,.2f}}"
+            "<extra></extra>"
+        ),
     ))
 
     fig.add_trace(go.Scatter(
@@ -299,7 +314,13 @@ def test_actual_vs_predicted(
         name          = "Actual",
         line          = dict(color=c["actual_test"], width=1.5),
         marker        = dict(size=4),
-        hovertemplate = f"%{{x|%b %d}}<br>Actual: {unit} %{{y:,.2f}}<extra></extra>",
+        hovertemplate = (
+            f"<b>%{{x|%b %d}}</b><br>"
+            f"Actual: {unit} %{{y:,.2f}}<br>"
+            f"Error vs predicted: {unit} " + "%{customdata:,.2f}"
+            "<extra></extra>"
+        ),
+        customdata = (test_df["actual"] - test_df["predicted"]).values,
     ))
 
     fig.add_trace(go.Scatter(
@@ -307,9 +328,16 @@ def test_actual_vs_predicted(
         y             = test_df["predicted"],
         mode          = "lines+markers",
         name          = "Predicted",
-        line          = dict(color=c["predicted"], width=1.5, dash="dash"),
+        line          = dict(color=c["predicted"], width=1.5),
         marker        = dict(size=4, symbol="x"),
-        hovertemplate = f"%{{x|%b %d}}<br>Predicted: {unit} %{{y:,.2f}}<extra></extra>",
+        hovertemplate = (
+            f"<b>%{{x|%b %d}}</b><br>"
+            f"Predicted: {unit} %{{y:,.2f}}<br>"
+            f"Lower 80%: {unit} " + "%{customdata[0]:,.2f}<br>"
+            f"Upper 80%: {unit} " + "%{customdata[1]:,.2f}"
+            "<extra></extra>"
+        ),
+        customdata = test_df[["lower", "upper"]].values,
     ))
 
     fig.update_layout(
@@ -396,9 +424,9 @@ def scenario_bands_chart(
     ci_y = pd.concat([fc["upper_80"], fc["lower_80"].iloc[::-1]])
 
     scenarios = [
-        ("upper_80", "Optimistic",   c["good"],    "dot",   1.2),
+        ("upper_80", "Optimistic",   c["good"],    "solid", 1.4),
         ("forecast", "Expected",     c["forecast"], "solid", 2.0),
-        ("lower_80", "Conservative", c["bad"],      "dot",   1.2),
+        ("lower_80", "Conservative", c["bad"],      "solid", 1.4),
     ]
 
     fig = go.Figure()
@@ -420,7 +448,11 @@ def scenario_bands_chart(
             mode          = "lines",
             name          = name,
             line          = dict(color=colour, width=width, dash=dash),
-            hovertemplate = f"%{{x|%b %d}}<br>{name}: {unit} %{{y:,.2f}}<extra></extra>",
+            hovertemplate = (
+                f"<b>%{{x|%b %d}}</b><br>"
+                f"{name}: {unit} %{{y:,.2f}}"
+                "<extra></extra>"
+            ),
         ))
 
     fig.update_layout(

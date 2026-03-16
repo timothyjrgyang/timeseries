@@ -77,43 +77,51 @@ HOUR_LABELS = [f"{h:02d}:00" for h in range(24)]
 # ---------------------------------------------------------------------------
 
 COLOURS_LIGHT = {
-    "historical"    : "#2C6FAC",
-    "forecast"      : "#D4620A",
-    "ci_fill"       : "rgba(212, 98, 10, 0.12)",
-    "ci_border"     : "rgba(212, 98, 10, 0.35)",
-    "actual_test"   : "#2C6FAC",
-    "predicted"     : "#B83232",
+    # Primary accent: blue
+    "accent"        : "#1A6BAC",
+    "historical"    : "#8BAFC9",
+    "forecast"      : "#1A6BAC",
+    "ci_fill"       : "rgba(26, 107, 172, 0.10)",
+    "ci_border"     : "rgba(26, 107, 172, 0.30)",
+    "actual_test"   : "#1A6BAC",
+    "predicted"     : "#C0392B",
     "naive"         : "#7B5EA7",
-    "prophet"       : "#2C6FAC",
-    "sarima"        : "#D4620A",
-    "xgb"           : "#2E8B57",
-    "good"          : "#2E8B57",
-    "bad"           : "#B83232",
-    "neutral"       : "#888888",
+    "prophet"       : "#1A6BAC",
+    "sarima"        : "#1E8BC3",
+    "xgb"           : "#1A7A4A",
+    "good"          : "#1A7A4A",
+    "bad"           : "#C0392B",
+    "neutral"       : "#999999",
     "page_bg"       : "#FFFFFF",
-    "sidebar_bg"    : "#F5F5F5",
-    "text"          : "#1A1A1A",
-    "divider"       : "#DDDDDD",
+    "sidebar_bg"    : "#F4F6FA",
+    "card_bg"       : "#EBF2FA",
+    "text"          : "#0D0D0D",
+    "text_muted"    : "#555555",
+    "divider"       : "#D0D7E2",
 }
 
 COLOURS_DARK = {
-    "historical"    : "#5B9BD5",
+    # Primary accent: orange
+    "accent"        : "#F0944D",
+    "historical"    : "#5A7A94",
     "forecast"      : "#F0944D",
-    "ci_fill"       : "rgba(240, 148, 77, 0.15)",
-    "ci_border"     : "rgba(240, 148, 77, 0.40)",
+    "ci_fill"       : "rgba(240, 148, 77, 0.14)",
+    "ci_border"     : "rgba(240, 148, 77, 0.38)",
     "actual_test"   : "#5B9BD5",
     "predicted"     : "#E05C5C",
     "naive"         : "#A98FD4",
-    "prophet"       : "#5B9BD5",
-    "sarima"        : "#F0944D",
+    "prophet"       : "#F0944D",
+    "sarima"        : "#F5C26B",
     "xgb"           : "#4CAF7D",
     "good"          : "#4CAF7D",
     "bad"           : "#E05C5C",
-    "neutral"       : "#AAAAAA",
-    "page_bg"       : "#0E1117",
-    "sidebar_bg"    : "#1A1D23",
-    "text"          : "#FAFAFA",
-    "divider"       : "#333333",
+    "neutral"       : "#888888",
+    "page_bg"       : "#0A0A0F",
+    "sidebar_bg"    : "#13131C",
+    "card_bg"       : "#1C1C2E",
+    "text"          : "#F2F2F2",
+    "text_muted"    : "#AAAAAA",
+    "divider"       : "#2A2A3E",
 }
 
 PLOTLY_TEMPLATE = {
@@ -131,7 +139,6 @@ def get_css(theme: str) -> str:
     """
     Return a CSS string for the given theme ('light' or 'dark').
     Injected via st.markdown(unsafe_allow_html=True) at the top of each page.
-    Targets Streamlit's root app container and sidebar.
     """
     c = COLOURS_LIGHT if theme == "light" else COLOURS_DARK
     return f"""
@@ -142,12 +149,36 @@ def get_css(theme: str) -> str:
         }}
         section[data-testid="stSidebar"] {{
             background-color: {c['sidebar_bg']};
+            border-right: 1px solid {c['divider']};
         }}
         section[data-testid="stSidebar"] * {{
             color: {c['text']};
         }}
+        div[data-testid="metric-container"] {{
+            background-color: {c['card_bg']};
+            border: 1px solid {c['divider']};
+            border-radius: 8px;
+            padding: 12px 16px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }}
+        div[data-testid="metric-container"]:hover {{
+            border-color: {c['accent']};
+            box-shadow: 0 0 0 2px {c['accent']}40;
+        }}
+        div[data-testid="stDataFrame"]:hover {{
+            outline: 2px solid {c['accent']};
+            border-radius: 6px;
+        }}
         hr {{
             border-color: {c['divider']};
+        }}
+        .sidebar-section-label {{
+            color: {c['text_muted']};
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 4px;
         }}
     </style>
     """

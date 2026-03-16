@@ -74,11 +74,10 @@ if view == "Historical pattern":
     )
 
     # Top 3 demand slots
-    flat = (
-        matrix.stack()
-        .reset_index()
-        .rename(columns={"level_0": "Hour", "level_1": "Weekday", 0: "Value"})
-    )
+    # Assign column names explicitly after stack().reset_index() —
+    # always produces exactly 3 columns regardless of axis names in matrix.
+    flat = matrix.stack().reset_index()
+    flat.columns = ["Hour", "Weekday", "Value"]
     day_map  = {0: "Mon", 1: "Tue", 2: "Wed", 3: "Thu", 4: "Fri", 5: "Sat", 6: "Sun"}
     flat["Weekday"] = flat["Weekday"].map(day_map)
     flat["Hour"]    = flat["Hour"].apply(lambda h: f"{h:02d}:00")
